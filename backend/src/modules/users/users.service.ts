@@ -25,8 +25,8 @@ export class UsersService {
     const user = this.userRepository.create({
       name: payload.name,
       email,
-      password: payload.password,
     });
+    user.password = payload.password;
 
     try {
       const savedUser = await this.userRepository.save(user);
