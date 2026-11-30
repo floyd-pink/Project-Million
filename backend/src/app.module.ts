@@ -6,6 +6,8 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './db/database.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
+import { APP_GUARD } from '@nestjs/core';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -24,6 +26,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+  ],
 })
 export class AppModule {}
