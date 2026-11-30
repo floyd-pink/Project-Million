@@ -1,0 +1,13 @@
+# Local package store
+.pnpm-store/
+
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local secrets
+.env
+.env.*.local
