@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateProjectDto } from './dto/projects.dto.js';
+import { CreateProjectDto, UpdateProjectDto } from './dto/projects.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Project } from './entities/project.entity.js';
 import { Repository } from 'typeorm';
@@ -67,5 +67,40 @@ export class ProjectsService {
     }
 
     return project;
+  }
+
+  async updateProject(
+    projectId: number,
+    userId: number,
+    payload: UpdateProjectDto,
+  ) {
+    const project = await this.getProjectById(projectId, userId);
+
+    if (payload.projectName !== undefined) {
+      project.projectName = payload.projectName;
+    }
+    if (payload.description !== undefined) {
+      project.description = payload.description;
+    }
+
+    const savedProject = await this.projectRepository.save(project);
+    return {
+      project: {
+        id: savedProject.projectId,
+        name: savedProject.projectName,
+        description: savedProject.description,
+        owner: userId,
+      },
+    };
+  }
+
+  async deleteProject(projectId: number, userId: number) {
+    const project = await this.getProjectById(projectId, userId);
+    await this.projectRepository.delete(project.projectId);
+
+    return {
+      message: 'Project deleted successfully',
+      projectId: project.projectId,
+    };
   }
 }

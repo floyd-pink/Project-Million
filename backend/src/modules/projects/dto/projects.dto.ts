@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
 export class CreateProjectDto {
   @IsNotEmpty()
@@ -9,9 +15,14 @@ export class CreateProjectDto {
 }
 
 export class UpdateProjectDto {
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
   projectName?: string;
 
   @IsOptional()
-  description?: string;
+  @IsString()
+  @MaxLength(250)
+  description?: string | null;
 }
