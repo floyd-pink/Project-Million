@@ -4,9 +4,12 @@ import { AuthController } from './auth.controller.js';
 import { UsersModule } from '../users/users.module.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { RedisModule } from '../redis/redis.module.js';
+import { AuthRateLimitGuard } from './guards/auth-rate-limit.guard.js';
 @Module({
   imports: [
     UsersModule,
+    RedisModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -15,7 +18,7 @@ import { ConfigService } from '@nestjs/config';
       }),
     }),
   ],
-  providers: [AuthService],
+  providers: [AuthService, AuthRateLimitGuard],
   controllers: [AuthController],
   exports: [AuthService, JwtModule],
 })
