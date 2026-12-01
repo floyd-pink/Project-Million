@@ -10,7 +10,7 @@ import type { PublicUser } from '../users/users.service.js';
 import type { LoginUserDto } from './dto/login.dto.js';
 import type { RegisterUserDto } from './dto/register.dto.js';
 
-interface LoginResponse {
+export interface LoginResponse {
   accessToken: string;
   user: {
     name: string;
@@ -42,7 +42,7 @@ export class AuthService {
       user.passwordHash,
     );
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('User not found');
     }
 
     const accessToken = await this.createAccessToken(user.id);
