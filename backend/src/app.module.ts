@@ -10,6 +10,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
 import { APP_GUARD } from '@nestjs/core';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { TasksModule } from './modules/tasks/tasks.module.js';
+import { RedisModule } from './modules/redis/redis.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -28,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     ProjectsModule,
     TasksModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [
