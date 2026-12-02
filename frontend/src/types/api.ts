@@ -111,6 +111,7 @@ export interface GetTasksQuery {
   priority?: TaskPriority;
   page?: number;
   limit?: number;
+  search?: string;
 }
 
 export interface TaskResponse {

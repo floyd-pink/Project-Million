@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { TaskStatus } from '../enum/task-status.enum.js';
 import { TaskPriority } from '../enum/task-priority.enum.js';
 
@@ -24,6 +32,11 @@ export class GetTasksQueryDto {
   @Min(1)
   @Max(100)
   limit?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
 }
 
 export class GetAssignedTasksQueryDto extends GetTasksQueryDto {
