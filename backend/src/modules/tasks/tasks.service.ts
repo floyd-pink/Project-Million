@@ -4,7 +4,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, ILike } from 'typeorm';
 import { Project } from '../projects/entities/project.entity.js';
 import { TaskEntity } from './entities/tasks.entity.js';
 import { UserEntity } from '../users/entities/user.entity.js';
@@ -117,7 +117,8 @@ export class TasksService {
       }
     }
 
-    const { status, priority, page = 1, limit = 10 } = query;
+    const { status, priority, page = 1, limit = 10, search } = query;
+    const searchTerm = search?.trim();
 
     const [tasks, total] = await this.taskRepository.findAndCount({
       where: {
@@ -125,6 +126,7 @@ export class TasksService {
         ...(!ownedProject && { assignee: { id: userId } }),
         ...(status && { status }),
         ...(priority && { priority }),
+        ...(searchTerm && { title: ILike(`%${searchTerm}%`) }),
       },
       relations: { assignee: true },
       order: { createdAt: 'DESC' },
@@ -211,14 +213,16 @@ export class TasksService {
     };
   }
   async getAssignedToMe(userId: number, query: GetAssignedTasksQueryDto) {
-    const { status, priority, projectId, page = 1, limit = 10 } = query;
+    const { status, priority, projectId, page = 1, limit = 10, search } = query;
 
+    const searchTerm = search?.trim();
     const [tasks, total] = await this.taskRepository.findAndCount({
       where: {
         assignee: { id: userId },
         ...(projectId && { project: { projectId } }),
         ...(status && { status }),
         ...(priority && { priority }),
+        ...(searchTerm && { title: ILike(`%${searchTerm}%`) }),
       },
       relations: { project: true, assignee: true },
       order: { createdAt: 'DESC' },
