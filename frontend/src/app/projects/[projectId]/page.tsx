@@ -20,7 +20,7 @@ const PRIORITY_STYLE: Record<TaskPriority, string> = {
 };
 
 type DialogState = { task: TaskResponse | null; status: TaskStatus } | null;
-
+const PAGE_SIZE = 5;
 export default function ProjectBoardPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = Number(params.projectId);
@@ -98,7 +98,7 @@ export default function ProjectBoardPage() {
       <div className="grid gap-4 md:grid-cols-3">
         {Object.values(TaskStatus).map((status) => (
           <Column
-            key={status}
+            key={`${projectId}-${status}-${priority}-${search}`}
             projectId={projectId}
             status={status}
             priority={priority}
@@ -137,14 +137,16 @@ function Column({
   onEdit: (t: TaskResponse) => void;
   search: string;
 }) {
+  const [page, setPage] = useState(1);
   const { data, isLoading, error } = useQuery({
-    queryKey: ["tasks", projectId, status, priority, search],
+    queryKey: ["tasks", projectId, status, priority, search, page],
     queryFn: () =>
       tasksApi.list(projectId, {
         status,
         priority: priority || undefined,
         search: search || undefined,
-        limit: 100,
+        page,
+        limit: PAGE_SIZE,
       }),
   });
 
@@ -183,6 +185,32 @@ function Column({
           />
         ))}
       </div>
+
+      {data && (data.total > PAGE_SIZE || page > 1) && (
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={page === 1}
+            onClick={() => setPage((current) => current - 1)}
+          >
+            Previous
+          </Button>
+
+          <span className="text-xs text-slate-600">
+            Page {page} of {Math.max(1, Math.ceil(data.total / PAGE_SIZE))}
+          </span>
+
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={page * PAGE_SIZE >= data.total}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
