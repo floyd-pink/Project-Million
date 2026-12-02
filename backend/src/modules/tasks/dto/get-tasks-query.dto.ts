@@ -25,3 +25,11 @@ export class GetTasksQueryDto {
   @Max(100)
   limit?: number;
 }
+
+export class GetAssignedTasksQueryDto extends GetTasksQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  projectId?: number;
+}

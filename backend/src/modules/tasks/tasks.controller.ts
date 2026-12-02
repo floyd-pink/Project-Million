@@ -15,7 +15,10 @@ import { TasksService } from './tasks.service.js';
 import { ActiveUser } from '../../common/decorators/active-user.decorator.js';
 import { CreateTaskDto } from './dto/tasks.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
-import { GetTasksQueryDto } from './dto/get-tasks-query.dto.js';
+import {
+  GetTasksQueryDto,
+  GetAssignedTasksQueryDto,
+} from './dto/get-tasks-query.dto.js';
 
 @Controller('tasks')
 export class TasksController {
@@ -65,5 +68,16 @@ export class TasksController {
     @ActiveUser('sub') userId: number,
   ) {
     return this.tasksService.deleteTask(projectId, taskId, userId);
+  }
+  @Get('assigned-projects')
+  getAssignedProjects(@ActiveUser('sub') userId: number) {
+    return this.tasksService.getAssignedProjects(userId);
+  }
+  @Get('assigned-to-me')
+  getAssignedToMe(
+    @ActiveUser('sub') userId: number,
+    @Query() query: GetAssignedTasksQueryDto,
+  ) {
+    return this.tasksService.getAssignedToMe(userId, query);
   }
 }
