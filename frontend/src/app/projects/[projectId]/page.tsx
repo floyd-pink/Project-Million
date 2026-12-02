@@ -25,9 +25,10 @@ export default function ProjectBoardPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = Number(params.projectId);
 
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
   const [priority, setPriority] = useState<TaskPriority | "">("");
   const [dialog, setDialog] = useState<DialogState>(null);
-
 
   const project = useQuery({
     queryKey: ["project", projectId],
@@ -77,7 +78,23 @@ export default function ProjectBoardPage() {
           </Button>
         </div>
       </div>
-
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(searchTerm.trim());
+        }}
+      >
+        <input
+          type="search"
+          aria-label="Search tasks by title"
+          placeholder="Search tasks..."
+          maxLength={100}
+          className={`${inputClass} w-full`}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <Button type="submit">Search</Button>
+      </form>
       <div className="grid gap-4 md:grid-cols-3">
         {Object.values(TaskStatus).map((status) => (
           <Column
@@ -87,6 +104,7 @@ export default function ProjectBoardPage() {
             priority={priority}
             onAdd={() => setDialog({ task: null, status })}
             onEdit={(task) => setDialog({ task, status: task.status })}
+            search={search}
           />
         ))}
       </div>
@@ -110,20 +128,22 @@ function Column({
   priority,
   onAdd,
   onEdit,
+  search,
 }: {
   projectId: number;
   status: TaskStatus;
   priority: TaskPriority | "";
   onAdd: () => void;
   onEdit: (t: TaskResponse) => void;
+  search: string;
 }) {
-
   const { data, isLoading, error } = useQuery({
-    queryKey: ["tasks", projectId, status, priority],
+    queryKey: ["tasks", projectId, status, priority, search],
     queryFn: () =>
       tasksApi.list(projectId, {
         status,
         priority: priority || undefined,
+        search: search || undefined,
         limit: 100,
       }),
   });
@@ -180,7 +200,6 @@ function TaskCard({
   const refresh = () =>
     qc.invalidateQueries({ queryKey: ["tasks", projectId] });
 
- 
   const changeStatus = useMutation({
     mutationFn: (s: TaskStatus) =>
       tasksApi.update(projectId, task.id, { taskStatus: s }),

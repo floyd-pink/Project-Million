@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { tasksApi } from "@/lib/services";
 import { TaskStatus } from "@/types/api";
-import { Button, ErrorBox } from "@/components/ui";
+import { Button, ErrorBox, inputClass } from "@/components/ui";
 
 const PAGE_SIZE = 20;
 
@@ -25,6 +25,8 @@ export default function TasksPage() {
     null,
   );
 
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
   useEffect(() => {
     if (ready && !user) router.replace("/login");
   }, [ready, user, router]);
@@ -35,11 +37,12 @@ export default function TasksPage() {
     enabled: ready && !!user,
   });
   const assignedTasks = useQuery({
-    queryKey: ["assigned-tasks", selectedProjectId, page],
+    queryKey: ["assigned-tasks", selectedProjectId, page, search],
     queryFn: () =>
       tasksApi.assigned({
         projectId: selectedProjectId ?? undefined,
         page,
+        search: search || undefined,
         limit: PAGE_SIZE,
       }),
     enabled: ready && !!user,
@@ -77,6 +80,25 @@ export default function TasksPage() {
         <p className="text-slate-500">No tasks are assigned to you.</p>
       )}
 
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSearch(searchTerm.trim());
+          setPage(1);
+        }}
+        className="flex gap-2"
+      >
+        <input
+          type="search"
+          aria-label="Search assigned tasks by title"
+          placeholder="Search my task titles"
+          maxLength={100}
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          className={inputClass}
+        />
+        <Button type="submit">Search</Button>
+      </form>
       <nav
         aria-label="Filter assigned tasks by project"
         className="flex gap-2 overflow-x-auto whitespace-nowrap pb-2"
