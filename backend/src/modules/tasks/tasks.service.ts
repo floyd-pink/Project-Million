@@ -9,7 +9,10 @@ import { Project } from '../projects/entities/project.entity.js';
 import { TaskEntity } from './entities/tasks.entity.js';
 import { UserEntity } from '../users/entities/user.entity.js';
 import { CreateTaskDto } from '../tasks/dto/tasks.dto.js';
-import { GetTasksQueryDto } from './dto/get-tasks-query.dto.js';
+import {
+  GetTasksQueryDto,
+  GetAssignedTasksQueryDto,
+} from './dto/get-tasks-query.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 @Injectable()
 export class TasksService {
@@ -110,7 +113,7 @@ export class TasksService {
         where: { project: { projectId }, assignee: { id: userId } },
       });
       if (!assignedTask) {
-        throw new ForbiddenException('You cannot view this project\'s tasks');
+        throw new ForbiddenException("You cannot view this project's tasks");
       }
     }
 
@@ -206,5 +209,41 @@ export class TasksService {
       message: 'Task deleted successfully',
       taskId: task.id,
     };
+  }
+  async getAssignedToMe(userId: number, query: GetAssignedTasksQueryDto) {
+    const { status, priority, projectId, page = 1, limit = 10 } = query;
+
+    const [tasks, total] = await this.taskRepository.findAndCount({
+      where: {
+        assignee: { id: userId },
+        ...(projectId && { project: { projectId } }),
+        ...(status && { status }),
+        ...(priority && { priority }),
+      },
+      relations: { project: true, assignee: true },
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    const taskResponses = tasks.map((task) => ({
+      ...this.toTaskResponse(task, task.project.projectId),
+      projectName: task.project.projectName,
+    }));
+
+    return { tasks: taskResponses, total, page, limit };
+  }
+
+  async getAssignedProjects(userId: number) {
+    return this.taskRepository
+      .createQueryBuilder('task')
+      .innerJoin('task.project', 'project')
+      .innerJoin('task.assignee', 'assignee')
+      .where('assignee.id = :userId', { userId })
+      .select('project.projectId', 'projectId')
+      .addSelect('project.projectName', 'projectName')
+      .distinct(true)
+      .orderBy('project.projectName', 'ASC')
+      .getRawMany<{ projectId: number; projectName: string }>();
   }
 }
