@@ -62,7 +62,22 @@ services:
       - ./backend:/app
       - backend_node_modules:/app/node_modules
 
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:5137:5137"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_next:/app/.next
 volumes:
   postgres_data:
   redis_data:
   backend_node_modules:
+  frontend_node_modules:
+  frontend_next:
